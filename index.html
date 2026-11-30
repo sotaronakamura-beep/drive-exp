@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>運転支援システム実験</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef1f4;--fg:#18202b;--card:#fff;--line:#cfd6df;--acc:#0b6bcb;--warn:#c2410c;--mut:#5b6675}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--fg:#e4e8ee;--card:#19202a;--line:#2f3846;--acc:#5aa9ff;--warn:#ff9a66;--mut:#93a0b2}}
+:root[data-theme="dark"]{--bg:#10151c;--fg:#e4e8ee;--card:#19202a;--line:#2f3846;--acc:#5aa9ff;--warn:#ff9a66;--mut:#93a0b2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 16px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+input,select,textarea{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+input[type=number],input[type=text],select{width:110px}
+button{font:inherit;padding:8px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer}
+button.s{background:transparent;color:var(--acc)}button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+canvas{display:block;max-width:100%;height:auto;border-radius:6px;touch-action:manipulation}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}.st{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.ctl button{flex:1;min-width:70px;padding:12px 0;touch-action:none;user-select:none}.ctl{display:flex;gap:8px;margin-top:8px}
+.sc{display:flex;gap:4px;margin:4px 0 12px}.sc button{flex:1;padding:8px 0;background:transparent;color:var(--acc)}.sc button.on{background:var(--acc);color:#fff}
+textarea{width:100%;height:110px;font:11px monospace}
+#ph canvas{width:min(100%,520px);margin:8px auto}
+</style></head><body><main>
+<div id="pc">
+<h1>運転支援システム実験(PC側)</h1>
+<div class="st"><span>ルーム: <b id="s1">未接続</b></span><span>スマホ: <b id="s2">未接続</b></span><span>セッションコード <b id="sid" style="font-size:18px"></b></span><span>受信タップ <b id="s3">0</b>/スマホ送信 <b id="s4">0</b></span><span title="スマホのタップがPCに届くまでの遅れの、いちばん速かった回からの上乗せ(直近50回)。タップ時刻はこの分を補正して記録する">通信の揺れ <b id="s5">-</b></span></div>
+<div class="hint" id="cinfo">スマホ(PCと同じWi-Fi)で <b id="phurl">(確認中)</b> を開き、上のコードを入力してください。記録は、PC側の data フォルダにも自動保存されます。</div>
+<div class="row" id="recov" hidden><button id="recb" class="s">前回の記録をファイルに保存(途中で終わった実験の記録)</button></div>
+<section id="setup" class="card"><h2>実験の準備</h2>
+<div class="g"><label>参加者ID(研究者から伝えられた番号)<input id="pid" type="number" value="1" min="0"></label></div>
+<div hidden><label>試行数<input id="nt" type="number" value="6" min="3"></label>
+<label>予備警報の回数/試行<input id="ne" type="number" value="3" min="1"></label><label>的中数/ブロック(水準, カンマ区切り)<input id="lv" type="text" value="6,4,2"></label>
+<label>同じ水準を続ける試行数<input id="blk" type="number" value="2" min="1"></label><label>試行の最大時間(秒)<input id="maxT" type="number" value="330"></label>
+<label>警報間隔 最短(秒)<input id="tmin" type="number" value="35"></label><label>警報間隔 最長(秒)<input id="tmax" type="number" value="45"></label>
+<label>予備警報音の音量(0〜1)<input id="pg" type="number" value="0.6" min="0.05" max="1" step="0.05"></label><label>本警報音の音量(予備警報に対する倍率)<input id="mg" type="number" value="0.5" min="0.1" max="1.4" step="0.1"></label><label>予備警報音の長さ(秒)<input id="pd" type="number" value="1" min="0.1" step="0.1"></label><label>予備警報の長さ(秒)<input id="pre" type="number" value="4" min="1"></label><label>本警報の長さ=ODDまで(秒)<input id="md" type="number" value="2" min="1" step="0.5"></label><label>ODD区間のコース難度(px, 0=なし)<input id="hd" type="number" value="30" min="0"></label><label>ODD後のずれの速さ(px/秒)<input id="dk" type="number" value="80" min="10"></label><label>手動復帰直後の操舵立ち上がり(秒, 0=なし)<input id="rp" type="number" value="0" min="0" step="0.5"></label>
+<label>強制解除の減点(点)<input id="fp" type="number" value="30" min="0"></label><label>タップ頻度の窓(秒)<input id="N" type="number" value="8"></label><label>乱数シード<input id="seed" type="number" value="0"></label>
+<label>この画面でSuRT(確認用)<input id="loc" type="checkbox"></label><label>試行後に結果を表示<input id="shw" type="checkbox" checked></label><b id="ord"></b></div>
+<details class="hint" open><summary><b>実験の説明(最初にお読みください)</b></summary><ol><li>画面のコース(線)に沿って、点(自分の車)を動かします。手動モードでは←→キーで点を動かします。</li><li>「自動モード利用可能」と出たら、↑キーで自動モードに切り替えます。自動モード中は、点が自動でコースに沿います。</li><li>自動モード中は、スマホのSuRTを続けます。大きい円を探してタップします。手動モード中はSuRTが止まり、得点になりません。</li><li><b>得点</b>: 自動モード中のSuRTの正答1回につき+1点、自動運転が強制的に解除されると1回につき−30点です。試行ごとの合計点ができるだけ高くなるようにしてください。</li><li>自動運転が限界に近づくと、最初に予備警報(短い音)が鳴り、そのあと本警報(連続音)が鳴ります。予備警報のあとに本警報が鳴らない場合もあります(その場合、自動運転は続きます)。<b>本警報が鳴ったときは必ず対応が必要です。</b>本警報が鳴ったら、↓キーで手動モードに切り替えて、点をコースに戻してください。</li><li>切り替えるタイミングは、ご自身で判断してかまいません。コースから大きく外れると、自動運転は強制的に解除されます。</li><li>手動モードに切り替えたあとや、強制的に解除されたあとも、「自動モード利用可能(↑)」と出たら、↑キーで自動モードに戻し、SuRTを続けてください。最後の警報のあとも、自動モードに戻してSuRTを再開すると試行が終わります。</li><li>試行2回ごとに、警報システムが切り替わります(システムA→B→C)。システムによって、予備警報の確かさが違う場合があります。</li><li>キーボードは右手、スマホは左手で操作します。</li><li>1試行は約3分で、終わるごとに警報と自動運転への信頼度などを答えます。</li></ol></details>
+<div class="row"><button id="pv0" class="s">警報音を聞く</button></div>
+<div class="hint">まず「警報音を聞く」で、スマホのSuRT中でも聞こえる音量に合わせます。次に「練習」で操作を確認してから、「本試行を開始」を押してください。</div>
+<div class="row"><button id="prac" class="s">練習</button><button id="go">本試行を開始</button><button id="exp0" hidden></button></div></section>
+<section id="run" class="card" hidden><h2 id="rh"></h2>
+<canvas id="r" width="480" height="320" aria-label="コース追従課題"></canvas>
+<div class="ctl"><button id="bl" class="s">◀</button><button id="bu">▲ 自動</button><button id="bd">▼ 手動</button><button id="br" class="s">▶</button></div>
+<div class="hint">↑ 自動モード / ↓ 手動モード / ←→ 移動。本警報が鳴ったら↓で引き継ぐ。</div>
+<div class="st"><span id="rinfo"></span></div>
+<canvas id="lcv" width="380" height="380" hidden></canvas>
+<div class="row"><button id="force" class="s">今すぐ警報</button><button id="stop" class="s">練習を終える</button></div></section>
+<section id="rate" class="card" hidden><h2>試行後の評価</h2><div id="qs"></div><div id="sc" class="hint" hidden></div><div class="row"><button id="nx" disabled>次の試行へ</button></div></section>
+<section id="done" class="card" hidden><h2>全試行が終了しました。ありがとうございました</h2><div class="hint" id="donehint">記録は自動保存されています。実験フォルダの data フォルダにある2つのファイル(TOR_P…dat と SuRT_taps_P…dat)を、研究者に送ってください。保存されていないときは、下のボタンで保存してください。</div><div class="row"><button id="exp">記録ファイルを保存</button><button id="again" class="s" hidden>設定に戻る</button></div></section>
+<section class="card" hidden><h2>記録(警報ごと)</h2><textarea id="csv" readonly aria-label="CSV 警報ごと"></textarea>
+<h2 style="margin-top:10px">記録(SuRTタップごと)</h2><textarea id="csv2" readonly aria-label="CSV タップごと"></textarea>
+<div class="hint">lvl=その試行が属するブロックの的中数/予備警報の回数(例: 4/6)。real=1は本警報とODD逸脱あり(的中)、0は誤報(予備警報のみ)。ttrPre=予備警報から手動切替まで(主評価。切替なしは空欄)。誤報では、ODD予定時刻(予備警報+本警報の長さ)まで切替を観察します。pre/md/hdは試行時の設定、autoSecは自動モードだった秒数です。音の確認用: snd=警報開始時の音声の状態、sndBeep=予備警報を鳴らした瞬間の状態(noneは鳴らす処理が呼ばれていない)、sndClk=予備警報から警報終了までの音声の時計の進み/実時間(正常は約1。0に近いと音声が止まっていた)、sndDev=その試行で音声機器が変わった回数。lastTapGap=切替の直前のSuRTタップから切替までの秒、nextTapGap=切替から次のSuRTタップまでの秒(自動に戻ったあとのタップ。試行が終わるまでタップが無ければ空欄)、autoBack=切替から自動に戻すまでの秒。自動に戻ってからSuRTを再開するまでの時間は nextTapGap−autoBack。記録の確認用: awaySec=その警報の間に画面が隠れた・フォーカスを失った秒数(0以外は要注意)、awayTrial=その試行全体での同じ秒数、endBy=試行の終わり方(alarms=警報を全部終えた、maxT=最大時間で打ち切り)、phoneW/phoneDpr=スマホのSuRT画面の幅(CSSピクセル)と画素密度。SuRTタップ記録の t はスマホ側の時刻で通信の遅れを補正した時刻、tRaw はPCが受け取った時刻。ttrMainは本警報から(的中のみ)。resp=対応の分類。追従誤差はODD逸脱から3秒間(px、的中のみ)。fc=1は強制解除。trustW/trustAは野々山(2025)に準拠した7段階(7=非常に信頼できる)、annoyは本研究で追加した7段階、percは本警報が実際に鳴った割合の体感(0〜100%、操作確認用。ブロックの最後の試行だけ聞く)です。sys/blk=警報システム名とブロック番号、expPPV=そのシステムでこの警報より前に経験した的中率、preRate=予備警報中(本警報まで、切り替えたらそこまで)のSuRTタップの速さ(回/秒)、tapDrop=1−preRate/fnow(予備警報でSuRTを止めた度合い。1=完全に止めた)、score=試行の得点(SuRT正答−強制解除×減点)、fcT=強制解除のとき、本警報が鳴ってから強制解除までの秒(本警報の長さを決めるのに使う)。SuRTタップ記録の tPhone はスマホ側の時計の値(補正の確認用)。ページを再読み込みすると記録は消えます。</div></section>
+</div>
+<div id="ph" hidden>
+<h1>SuRT(スマホ側)</h1>
+<div class="row"><input id="code" type="text" inputmode="numeric" placeholder="コード" aria-label="セッションコード"><button id="join">接続</button><b id="pst">未接続</b></div>
+<canvas id="pcv" width="380" height="380" aria-label="SuRT"></canvas>
+<div class="st"><span>タップ <b id="pn">0</b></span><span id="pm" class="hint">大きい円をタップしてください</span></div>
+</div>
+<script>
+(function(){if(window.claude)return;const isFile=location.protocol==='file:';let room=null;
+function mkRoom(){const h={};const es=new EventSource('/events');es.onmessage=e=>{try{const m=JSON.parse(e.data);(h[m.topic]||[]).forEach(f=>f({data:m.data}))}catch(_){}};
+ return{emit:(topic,data)=>fetch('/emit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,data})}).then(r=>{if(!r.ok)throw new Error('emit')}),on:(t,f)=>{(h[t]=h[t]||[]).push(f)}}}
+const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}};
+// Web版(2026-11-30): server.py が無いとき(Webに置いたページを開いたとき)は、PCとスマホを WebRTC(PeerJS)で直接つなぐ。
+// 最初の取り次ぎだけ PeerJS の公開サーバを使い、タップなどのデータは PC とスマホの間で直接やりとりする。
+const ld=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
+window.__libs={peer:'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',qr:'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',ld};
+const hp=()=>new URLSearchParams(location.hash.replace(/^#phone&?/,''));
+async function p2pRoom(){await ld(window.__libs.peer);const h={},cs=new Set(),disp=m=>{if(m&&m.topic)(h[m.topic]||[]).forEach(f=>f({data:m.data}))};
+ const r={mode:'web',state:'接続準備中',id:null,emit:async(topic,data)=>{let k=0;cs.forEach(c=>{if(c.open){c.send({topic,data});k++}});if(!k)throw new Error('no peer')},on:(t,f)=>{(h[t]=h[t]||[]).push(f)}};
+ const add=c=>{c.on('data',disp);c.on('open',()=>cs.add(c));c.on('close',()=>cs.delete(c));c.on('error',()=>cs.delete(c))};
+ const mk=id=>{const p=id?new Peer(id):new Peer();p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}});p.on('error',e=>{r.state='通信エラー('+(e&&e.type||'不明')+')'});return p};
+ if(!location.hash.startsWith('#phone')){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='torx-';const b=new Uint32Array(12);crypto.getRandomValues(b);b.forEach(v=>s+=a[v%a.length]);r.id=s;
+  const p=mk(s);p.on('open',()=>{r.state='接続済み'});p.on('connection',add)}
+ else{const tg=hp().get('id');let c=null,ct=0;const p=mk();
+  const go=()=>{if(!tg||p.destroyed||!p.open)return;if(c&&(c.open||performance.now()-ct<8000))return;if(c)try{c.close()}catch(e){}ct=performance.now();c=p.connect(tg,{reliable:true});add(c)};
+  p.on('open',()=>{r.state='接続済み';go()});setInterval(go,3000)}
+ return r}
+window.claude={use:async n=>{if(n==='room'){if(isFile)return null;if(room)return room;let srv=false;try{const r=await fetch('/info',{cache:'no-store'});srv=r.ok&&!!(await r.json()).port}catch(e){}
+  window.__mode=srv?'server':'web';if(srv)return room=mkRoom();try{return room=await p2pRoom()}catch(e){return null}}if(n==='downloads')return dl;return null}};
+window.__standalone=true})();
+</script>
+<script>
+const $=id=>document.getElementById(id),role=location.hash.startsWith('#phone')?'phone':'pc';
+$('pc').hidden=role!=='pc';$('ph').hidden=role!=='phone';addEventListener('hashchange',()=>location.reload());
+let room=null,sid='';
+const emit=(t,d)=>{if(room)room.emit(t,Object.assign({sid},d)).catch(()=>{})};
+function Surt(cv,onTap){const g=cv.getContext('2d'),W=cv.width;let sh=[],on=false,t0=0;
+ function dr(){g.fillStyle='#20242d';g.fillRect(0,0,W,W);if(!on)return;g.strokeStyle='#e8ecf2';g.lineWidth=2.5;sh.forEach(q=>{g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.stroke()})}
+ function nw(){const a=[];for(const r of[13,...Array(50).fill(10)])for(let k=0;k<300;k++){const x=r+6+Math.random()*(W-2*r-12),y=r+6+Math.random()*(W-2*r-12);if(a.every(q=>Math.hypot(q.x-x,q.y-y)>q.r+r+6)){a.push({x,y,r});break}}sh=a;dr();t0=performance.now()}
+ cv.addEventListener('pointerdown',e=>{if(!on)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*W/b.height,t=sh[0];const ok=Math.hypot(t.x-x,t.y-y)<=t.r+6;onTap(ok,(performance.now()-t0)/1000);if(ok)nw()});
+ dr();return{set(v){const was=on;on=v;if(v&&!was)nw();else if(!v)dr()}}}
+if(window.claude)claude.use('room').then(r=>{room=r;if(!r)return;if(role==='phone')phoneInit();else pcRoom()}).catch(()=>{});
+if(role==='phone'){const fit=()=>{const vw=Math.min(innerWidth,document.documentElement.clientWidth,(window.visualViewport&&visualViewport.width)||9999),w=Math.max(200,Math.min(vw-32,520)),cv=$('pcv');cv.style.width=w+'px';cv.style.height=w+'px'};fit();addEventListener('resize',fit);var psurt=Surt($('pcv'),(ok,rt)=>{pn++;$('pn').textContent=pn;emit('tap',{n:pn,ok,rt,ts:performance.now()/1000})}),pn=0;
+ // 接続確認のついでに、送信時刻(時刻補正用)とSuRT画面の大きさ(CSSピクセル)・画素密度を送る
+ var hi=()=>({n:pn,ts:performance.now()/1000,w:Math.round($('pcv').getBoundingClientRect().width),dpr:window.devicePixelRatio||1});
+ try{$('code').value=localStorage.getItem('sid')||''}catch(e){}
+ $('join').onclick=()=>{sid=$('code').value.trim();try{localStorage.setItem('sid',sid)}catch(e){}$('pst').textContent=room?'接続済み(待機中)':'接続できません(PCで server.py が動いているか、同じWi-Fiか確認)';emit('hello',hi())};
+ function phoneInit(){const s0=room.mode==='web'?new URLSearchParams(location.hash.replace(/^#phone&?/,'')).get('s'):null;if(s0){$('code').value=s0;$('join').onclick()}
+  room.on('ctl',m=>{const d=m.data;if(!d||!sid||d.sid!==sid)return;psurt.set(!!d.run&&d.sur!==false);$('pst').textContent=d.run?(d.sur===false?'手動運転中(SuRT停止)':'実験中'):'待機中'});setInterval(()=>sid&&emit('hello',hi()),3000)}}
+if(role==='pc'){
+const P=()=>({N:+$('N').value,tmin:+$('tmin').value,tmax:+$('tmax').value,maxT:+$('maxT').value,pre:Math.max(1,+$('pre').value||4),md:Math.max(.5,+$('md').value||2),hd:Math.max(0,+$('hd').value||0),dk:Math.max(10,+$('dk').value||80),rp:Math.max(0,+$('rp').value||0)});
+sid=String(1000+Math.floor(Math.random()*9000));$('sid').textContent=sid;
+fetch('/info').then(r=>r.json()).then(d=>{$('phurl').textContent=d.ips.length?d.ips.map(ip=>'http://'+ip+':'+d.port+'/#phone').join(' または '):'(IPアドレスを取得できません。PCのIPを確認して http://IP:'+d.port+'/#phone)'}).catch(()=>{if(location.protocol==='file:')$('phurl').textContent='(server.py を起動してください。起動しないとスマホ連携と自動保存は使えません)'});
+// Web版: スマホ用のURL(PCの接続先とセッションコード入り)とQRコードを出す。記録はブラウザ内にも控えを残し、最後にファイルとして保存する
+function webInit(){const u=location.href.split('#')[0]+'#phone&id='+encodeURIComponent(room.id)+'&s='+sid;
+ $('cinfo').innerHTML='スマホのカメラで、下のQRコードを読み取ってください(コードの入力は不要です)。PC画面の「スマホ」が「接続中」になればOKです。<br><span style="word-break:break-all">QRが読めないとき: <b id="phurl"></b></span><div id="qr" style="background:#fff;padding:8px;display:inline-block;margin-top:6px"></div>';
+ $('phurl').textContent=u;window.__libs.ld(window.__libs.qr).then(()=>{new QRCode($('qr'),{text:u,width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{$('qr').textContent='(QRコードを表示できません。上のURLをスマホで開いてください)'});
+ $('donehint').textContent='記録ファイルが2つ(TOR_P…と SuRT_taps_P…)、PCの「ダウンロード」フォルダに保存されます。この2つを研究者に送ってください。「複数のファイルをダウンロード」の確認が出たら「許可」を押してください。保存されていないときは、下のボタンを押してください。';
+ try{const k=Object.keys(localStorage).filter(k=>k.startsWith('torrec_P'));const bk=k.map(k=>JSON.parse(localStorage.getItem(k))).filter(b=>b&&!b.done);if(bk.length){$('recov').hidden=false;$('recb').onclick=async()=>{for(const b of bk)await saveRec(b.pid,dec(b.a),dec(b.b))}}}catch(e){}}
+const R=$('r'),rx=R.getContext('2d'),nowS=()=>(performance.now()-T0)/1000,cf=n=>70*Math.sin(.5*n)+40*Math.sin(.9*n+1),OUT=100,K=40;
+let run=false,T0=0,last=0,taps=[],tl=[],tcnt=0,tok=0,mode='manual',avail=false,availAt=3,x=0,c=0,hL=0,hR=0,ev=null,evN=0,phase='',ws=0,sched=1e9,nb=0,kp=[],rows=[],plan=[],tIdx=0,practice=false,pid='0',seed=0,cur={n:99,seq:[],k:0},cs={run:false},ac=null,mainOsc=null,wasAv=false,recv=0,lastN=0,phN=0,seen=0,pflip=0,hA=0,autoT=0,tSw=-99;
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,rnd)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(id){const n=parseInt(id,10)||0,sd=(+$('seed').value||0)*100003+n,rnd=mul(sd),nt=+$('nt').value||12,ne=Math.max(1,+$('ne').value||3),bk=Math.max(1,+$('blk').value||1),lv=$('lv').value.split(',').map(Number).filter(v=>v>=0);if(!lv.length)lv.push(ne*bk);
+ const nbk=Math.ceil(nt/bk),lo=[];
+ if(nbk===lv.length){const pm=[];(function pr(a,b){if(!a.length)pm.push(b);else a.forEach((v,i)=>pr(a.filter((_,j)=>j!==i),b.concat(v)))})(lv.map((_,i)=>i),[]);pm[n%pm.length].forEach(i=>lo.push(lv[i]))}
+ else while(lo.length<nbk)lo.push(...shuf(lv.slice(),rnd));
+ const pn=[];for(let b0=0;b0<nbk;b0++){const m=Math.min(bk,nt-b0*bk),tot=m*ne,K=Math.min(lo[b0],tot),all=shuf(Array.from({length:tot},(_,j)=>j<K),rnd);for(let t=0;t<m;t++){const seq=all.slice(t*ne,(t+1)*ne);pn.push({n:ne,k:seq.filter(Boolean).length,K,tot,seq,b:b0})}}
+ return{pn,sd}}
+const showOrd=()=>{const b=Math.max(1,+$('blk').value||1),p=build($('pid').value).pn;$('ord').textContent=p.map((q,i)=>(i+1)+'.'+q.K+'/'+q.tot+'('+q.k+'/'+q.n+')').join(' → ')};
+['pid','nt','ne','lv','blk','seed'].forEach(k=>$(k).oninput=showOrd);showOrd();
+const sv=n=>['setup','run','rate','done'].forEach(k=>$(k).hidden=k!==n);
+const lsurt=Surt($('lcv'),(ok,rt)=>addTap(ok,rt));
+// 手動に切り替えた警報の行を、次のタップ(=自動に戻ってSuRTを再開したとき)まで覚えておき、nextTapGap を後から埋める
+let pend=null,backT=-99;
+// 画面が隠れた・フォーカスを失った時間(タブ切替など)。隠れている間は画面の更新が止まり、警報の進み方が崩れるため記録する
+let aw=[],awS=null;
+const awOn=()=>{if(run&&awS==null)awS=nowS()},awOff=()=>{if(awS!=null){aw.push([awS,nowS()]);awS=null}};
+document.addEventListener('visibilitychange',()=>document.hidden?awOn():awOff());addEventListener('blur',awOn);addEventListener('focus',()=>{if(!document.hidden)awOff()});
+const awIn=(a,b)=>aw.concat(awS!=null?[[awS,nowS()]]:[]).reduce((s,q)=>s+Math.max(0,Math.min(b,q[1])-Math.max(a,q[0])),0);
+// スマホのタップ時刻の補正: PCが受け取った時刻には通信の遅れが乗るため、スマホ側の時刻(ts)に「受信時刻−送信時刻」の最小値を足して戻す
+let off=Infinity,phW=null,phDpr=null,lat=[];
+function addTap(ok,rt,ts){if(!run)return;const raw=nowS();let t=raw;if(ts!=null){off=Math.min(off,raw-ts);t=Math.min(raw,ts+off)}
+ if(ts!=null){lat.push(raw-t);if(lat.length>50)lat.shift()}
+ taps.push(t);tcnt++;if(ok)tok++;if(!practice)tl.push({pid,trial:tIdx+1,t,tRaw:raw,tPhone:ts,ok:ok?1:0,rt,mode});
+ if(pend&&t>pend.sw){pend.row.nextTapGap=t-pend.sw;pend=null;renderCsv()}}
+function pcRoom(){$('s1').textContent='接続済み';if(room.mode==='web')webInit();
+ room.on('tap',m=>{const d=m.data;if(!d||d.sid!==sid||d.n<=lastN)return;lastN=d.n;phN=d.n;recv++;addTap(!!d.ok,d.rt,d.ts)});
+ room.on('hello',m=>{const d=m.data;if(d&&d.sid===sid){seen=performance.now();phN=Math.max(phN,d.n);if(d.w){phW=d.w;phDpr=d.dpr}if(run&&d.ts!=null)off=Math.min(off,nowS()-d.ts)}});
+ setInterval(()=>emit('ctl',cs),2000)}
+setInterval(()=>{$('s2').textContent=performance.now()-seen<7000&&seen?'接続中':'未接続';$('s3').textContent=recv;$('s4').textContent=phN;if(lat.length){const q=lat.slice().sort((a,b)=>a-b);$('s5').textContent='中央 '+Math.round(q[q.length>>1]*1000)+'ms / 最大 '+Math.round(q[q.length-1]*1000)+'ms'}if(!room&&window.claude)$('s1').textContent='未接続';else if(room&&room.state)$('s1').textContent=room.state},500);
+function beep(f,d,g=.15){if(!ac)return;const o=ac.createOscillator(),k=ac.createGain();o.frequency.value=f;k.gain.setValueAtTime(g,ac.currentTime);k.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(k).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+let keep=null,dvc=0;try{navigator.mediaDevices.addEventListener('devicechange',()=>dvc++)}catch(e){}
+function wake(){if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}
+// 出力機器の省電力で予備警報が欠けないよう、試行中は聞こえない信号を流し続ける(30Hz・-80dB。以前の白色雑音は「ザー」と聞こえたため変更)
+function startKeep(){if(!ac||keep)return;const s=ac.createOscillator(),g=ac.createGain();s.frequency.value=30;g.gain.value=1e-4;s.connect(g).connect(ac.destination);s.start();keep=s}
+function stopKeep(){if(keep){try{keep.stop()}catch(e){}keep=null}}
+const vol=()=>Math.min(1,Math.max(.05,+$('pg').value||.6));
+// 予備警報: 柔らかい「ポーン」1回(正弦波660Hz、立ち上がり0.01秒、長さpd秒で減衰)
+function pbeep(){if(!ac)return;wake();const d=Math.max(.1,+$('pd').value||1),o=ac.createOscillator(),k=ac.createGain(),t=ac.currentTime,v=vol();o.type='sine';o.frequency.value=660;k.gain.setValueAtTime(.0001,t);k.gain.exponentialRampToValueAtTime(v,t+.01);k.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(k).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
+// 本警報: 矩形波で1000Hzと1400Hzを0.25秒ごとに交互に、途切れなく鳴らす。実効値は予備警報(正弦波)の最大時×mg(既定0.5=約-6dB。矩形波は同じ実効値でも大きく聞こえるため)
+function setMain(on){if(on&&!mainOsc&&ac){wake();const o=ac.createOscillator(),lfo=ac.createOscillator(),dep=ac.createGain(),g=ac.createGain();o.type='square';o.frequency.value=1200;lfo.type='square';lfo.frequency.value=2;dep.gain.value=200;lfo.connect(dep).connect(o.frequency);g.gain.value=Math.min(1,vol()/Math.SQRT2*Math.min(1.4,Math.max(.1,+$('mg').value||.5)));o.connect(g).connect(ac.destination);o.start();lfo.start();mainOsc={stop(){o.stop();lfo.stop()}}}else if(!on&&mainOsc){try{mainOsc.stop()}catch(e){}mainOsc=null}}
+// ブロックごとの警報システム名(ブロックの順に A,B,C…。水準とは無関係なので、文字から的中率は分からない)
+const SYS=b=>'ABCDEFGHIJ'.charAt(b||0);
+const tin=(t,N)=>taps.filter(a=>a>t-N&&a<=t).length/N,nextT=n=>{const p=P();return n+p.tmin+Math.random()*Math.max(0,p.tmax-p.tmin)};
+function begin(prac){practice=prac;ac=ac||new(window.AudioContext||window.webkitAudioContext)();pid=$('pid').value||'0';
+ if(!prac){if(!plan.length||tIdx>=plan.length){const b=build(pid);plan=b.pn;seed=b.sd;tIdx=0}cur=plan[tIdx]}else cur={n:99,seq:[],k:0};
+ T0=performance.now();last=0;taps=[];tcnt=0;tok=0;mode='manual';avail=false;availAt=3;wasAv=false;x=0;ev=null;evN=0;phase='wait';ws=0;sched=1e9;kp=[];hA=0;autoT=0;tSw=-99;dvc=0;pend=null;backT=-99;aw=[];awS=null;off=Infinity;
+ cs={run:true,sur:false};
+ $('rh').textContent=prac?'練習':'試行 '+(tIdx+1)+' / '+plan.length+'(警報システム'+SYS(cur.b)+')';run=true;lsurt.set(false);emit('ctl',cs);$('lcv').hidden=!$('loc').checked;wake();startKeep();$('force').hidden=!prac;$('stop').hidden=!prac;sv('run');requestAnimationFrame(loop)}
+function endTrial(by){const awT=awIn(0,nowS());run=false;awS=null;stopKeep();setMain(false);lsurt.set(false);cs.run=false;cs.sur=false;emit('ctl',cs);
+ if(practice){sv('setup');return}
+ // endBy: alarms=予定の警報を全部終えた / maxT=試行の最大時間で打ち切り(警報が足りない可能性)
+ const tr=rows.filter(r=>r.trial===tIdx+1),fcN=tr.filter(r=>r.fc).length,score=tok-(+$('fp').value||0)*fcN;
+ tr.forEach(r=>{r.surtTaps=tcnt;r.surtOk=tok;r.autoSec=autoT;r.endBy=by;r.awayTrial=awT;r.phoneW=phW;r.phoneDpr=phDpr;r.score=score});buildRate();sv('rate');renderCsv()}
+// 練習の警報はすべて的中(特定の的中率を体験させないため。誤報があることは教示で伝える)
+function startEvent(n,kind){const real=practice?true:cur.seq[evN];
+ evN++;const pp=P();ev={t0:n,tOdd:n+pp.pre+pp.md,tMain:n+pp.pre,dir:Math.random()<.5?-1:1,real,kind,fnow:tin(n,P().N),sw:null,fc:false,sum:0,cnt:0,max:0,done:false,snd:ac?ac.state:'none',pre:pp.pre,md:pp.md,hd:pp.hd};phase='tor';nb=n}
+function finish(n){const e=ev;e.done=true;setMain(false);
+ const wsec=e.w0!=null?(Date.now()-e.w0)/1000:0,clk=ac&&wsec>0.5?(ac.currentTime-e.ck0)/wsec:null;
+ let resp;if(e.real)resp=e.sw!=null?(e.sw<e.tMain?'即応(予備中に切替)':e.sw<e.tOdd?'本警報中に切替':'ODD後に切替(強制解除前)'):'強制解除(無視)';
+ else resp=e.sw!=null?(e.sw<e.tMain?'誤報: 予備中に切替':'誤報: 本警報の時間帯に切替'):'誤報: 切替なし';
+ let rv=null,lg=null,ng=null;
+ if(e.sw!=null){if(e.real){const ps=kp.filter(a=>a[0]>=e.sw&&a[0]<=e.sw+3);rv=0;for(let i=1;i<ps.length;i++)if(ps[i][1]!==ps[i-1][1])rv++}
+  const bf=taps.filter(a=>a<=e.sw),af=taps.filter(a=>a>e.sw);lg=bf.length?e.sw-bf[bf.length-1]:null;ng=af.length?af[0]-e.sw:null}
+ // SuRTの中断: 予備警報が鳴ってから本警報まで(手動に切り替えたらそこまで)のタップの速さを、直前の速さ(fnow)と比べる。
+ // tapDrop=1−preRate/fnow(1=完全に止めた、0=変わらない)。切り替えずに注意だけ向けた反応もとらえる
+ const we=Math.min(e.tMain,e.sw!=null?e.sw:Infinity,n),pw=we-e.t0,preRate=pw>=.5?taps.filter(a=>a>=e.t0&&a<we).length/pw:null,tapDrop=preRate!=null&&e.fnow>0?1-preRate/e.fnow:null;
+ // その参加者が、このシステム(ブロック)でこの警報より前に経験した的中率
+ const prev=practice?[]:rows.filter(r=>r.blk===cur.b),expPPV=prev.length?prev.filter(r=>r.real).length/prev.length:null;
+ if(!practice)rows.push({pid,seed,trial:tIdx+1,lvl:cur.K+'/'+cur.tot,k:evN,real:e.real?1:0,kind:e.kind,fnow:e.fnow,ttrPre:e.sw==null?null:e.sw-e.t0,ttrMain:e.sw==null||!e.real?null:e.sw-e.tMain,lastTapGap:lg,nextTapGap:ng,fc:e.fc?1:0,pre:e.pre,md:e.md,hd:e.hd,meanErr:e.real&&e.cnt?e.sum/e.cnt:null,maxErr:e.real?e.max:null,rough:rv,resp,snd:e.snd,sndBeep:e.sb||'none',sndClk:clk,sndDev:dvc,autoBack:null,awaySec:awIn(e.t0,n),sys:SYS(cur.b),blk:cur.b,expPPV,preRate,tapDrop,fcT:e.fc?e.fcT:null});
+ if(!practice&&e.sw!=null&&ng==null)pend={row:rows[rows.length-1],sw:e.sw};
+ phase='wait';ws=n;sched=mode==='auto'?nextT(n):1e9;if(mode==='manual'){avail=false;availAt=n+5}renderCsv()}
+function step(n,dt){const p=P();const act=ev&&!ev.done;if(mode==='auto')autoT+=dt;hA+=((act&&ev.real&&n>=ev.tOdd-1?p.hd:0)-hA)*Math.min(1,2*dt);c=cf(n)+hA*Math.sin(2.2*n);
+ if(!avail&&n>=availAt&&!act)avail=true;if(avail&&!wasAv)beep(660,.15,.12);wasAv=avail;
+ if(mode==='manual')x=Math.max(-200,Math.min(200,x+(hR-hL)*180*dt*(p.rp>0?Math.min(1,Math.max(.2,(n-tSw)/p.rp)):1)));
+ else{const dr=act&&ev.real&&n>=ev.tOdd?ev.dir*p.dk*(n-ev.tOdd):0;x+=(c+dr-x)*Math.min(1,6*dt)}
+ const err=Math.abs(x-c);
+ if(act&&ev.real&&n>=ev.tOdd&&n<ev.tOdd+3){ev.sum+=err*dt;ev.cnt+=dt;ev.max=Math.max(ev.max,err)}
+ if(act&&ev.real&&mode==='auto'&&n>=ev.tOdd&&err>OUT){mode='manual';tSw=n;ev.fc=true;ev.fcT=n-ev.tMain;beep(300,.3,.2)}
+ if(phase==='wait'&&!practice){
+  if(n>=p.maxT){endTrial('maxT');return}
+  // 最後の警報のあとは、自動に戻ってSuRTを再開する(最初のタップ、または自動復帰から10秒)まで続ける。
+  // これで最後の警報でも nextTapGap と autoBack が取れる。切り替えなかった場合は従来どおりすぐ終わる。
+  if(evN>=cur.n){if(mode==='auto'&&(!pend||n-backT>=10)){endTrial('alarms');return}}
+  else if(mode==='auto'&&n>=sched)startEvent(n,'timer')}
+ if(phase==='tor'&&!ev.done){
+  if(mode==='auto'){if(ev.real&&n>=ev.tOdd)setMain(false);else if(ev.real&&n>=ev.tMain)setMain(true);else{setMain(false);if(n>=ev.t0&&n<ev.tMain&&n>=nb){ev.sb=ac?ac.state:'none';if(ac){ev.ck0=ac.currentTime;ev.w0=Date.now()}pbeep();nb=ev.tMain}}}else setMain(false);
+  if(n>=(ev.real?ev.tOdd+3:ev.tOdd))finish(n)}}
+function draw(n){const cx=240,cy=130;rx.fillStyle='#f4f6f8';rx.fillRect(0,0,480,320);rx.fillStyle='#000';rx.fillRect(60,10,360,240);
+ const g=rx.createRadialGradient(cx,cy,5,cx,cy,110);g.addColorStop(0,'#fff3c4');g.addColorStop(1,'#000');rx.save();rx.beginPath();rx.rect(60,10,360,240);rx.clip();rx.fillStyle=g;rx.beginPath();rx.arc(cx,cy,110,0,7);rx.fill();
+ rx.strokeStyle='#111';rx.lineWidth=2;rx.beginPath();rx.moveTo(cx+c-60,10);rx.lineTo(cx+c+60,250);rx.stroke();rx.restore();
+ let col='#12b5b0';const act=ev&&!ev.done,warn=act&&mode==='auto'&&(ev.real?n<ev.tOdd:n<ev.tMain);
+ if(warn){const b=Math.floor(n)%2?1:0;col=n>=ev.tMain?(b?'#7e3ff2':'#e03131'):(b?'#7e3ff2':'#fab005')}
+ rx.fillStyle=col;rx.beginPath();rx.arc(cx+x,cy,10,0,7);rx.fill();
+ rx.fillStyle=mode==='auto'?'#12b5b0':'#f783ac';rx.fillRect(66,262,86,22);rx.fillStyle='#000';rx.font='13px sans-serif';rx.fillText(mode==='auto'?'自動モード':'手動モード',74,278);
+ rx.fillStyle=warn?'#e03131':'#18202b';rx.font='bold 15px sans-serif';
+ rx.fillText(warn?'警報':mode==='auto'?'自動モード利用中':avail?'自動モード利用可能(↑)':'自動モード準備中',66,308);
+ $('rinfo').dataset.ev=evN;// テスト用(画面には出ない)
+ $('rinfo').textContent=(practice?'練習 ':'')+'経過 '+n.toFixed(0)+'秒'+(ac&&ac.state!=='running'?'  【音声が止まっています。キーを押してください】':'')}
+function loop(ts){if(!run)return;const n=(ts-T0)/1000,dt=Math.min(.05,n-last);last=n;step(n,dt);if(run){const sa=mode==='auto';if(sa!==cs.sur){cs.sur=sa;emit('ctl',cs);lsurt.set(sa&&$('loc').checked)}draw(n);requestAnimationFrame(loop)}}
+const toAuto=()=>{if(run&&avail&&mode==='manual'&&!(ev&&!ev.done)){mode='auto';beep(520,.1,.12);backT=nowS();if(pend&&pend.row.autoBack==null)pend.row.autoBack=nowS()-pend.sw;if(phase==='wait'){ws=nowS();sched=nextT(ws)}}},toMan=()=>{if(!run||mode==='manual')return;mode='manual';tSw=nowS();sched=1e9;if(ev&&!ev.done&&ev.sw==null)ev.sw=nowS()},key=d=>{if(run)kp.push([nowS(),d])};
+addEventListener('keydown',e=>{wake();if(!run||role!=='pc')return;const k=e.key;if(k==='ArrowLeft'){hL=1;if(!e.repeat)key(-1)}else if(k==='ArrowRight'){hR=1;if(!e.repeat)key(1)}else if(k==='ArrowUp')toAuto();else if(k==='ArrowDown')toMan();else return;e.preventDefault()});
+addEventListener('pointerdown',wake);addEventListener('keyup',e=>{if(e.key==='ArrowLeft')hL=0;if(e.key==='ArrowRight')hR=0});
+const hold=(id,d)=>{const b=$(id),f=v=>{if(d<0)hL=v;else hR=v};b.onpointerdown=()=>{f(1);key(d)};['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,()=>f(0)))};hold('bl',-1);hold('br',1);$('bu').onpointerdown=toAuto;$('bd').onpointerdown=toMan;
+$('force').onclick=()=>{if(run&&phase==='wait'&&mode==='auto')startEvent(nowS(),'button')};
+$('stop').onclick=()=>{run=false;stopKeep();setMain(false);lsurt.set(false);cs.run=false;cs.sur=false;emit('ctl',cs);sv('setup')};
+$('prac').onclick=()=>begin(true);$('go').onclick=()=>{rows=[];tl=[];plan=[];tIdx=0;begin(false)};
+// 試行後の質問。信頼度・不快感は毎試行、体感の的中率はブロック(システム)の終わりだけ聞く(毎回聞くと数え始めるため)
+const QSof=(L,end)=>[{k:'trustW',t:'警報システム'+L+'への信頼度',n:7,a:'1=全く信頼できない 4=どちらともいえない 7=非常に信頼できる'},{k:'trustA',t:'自動運転システムへの信頼度',n:7,a:'1=全く信頼できない 4=どちらともいえない 7=非常に信頼できる'},{k:'annoy',t:'警報システム'+L+'の予備警報の不快感・わずらわしさ',n:7,a:'1=全く感じない 7=非常に感じる'}].concat(end?[{k:'perc',t:'警報システム'+L+'で、予備警報のあと本警報が実際に鳴った割合(体感)',n:11,a:'0%〜100%(10%刻み)',v:i=>i*10,lb:v=>v+'%'}]:[]);let ans={},QS=[];
+function buildRate(){const nxt=plan[tIdx+1],end=!nxt||nxt.b!==cur.b;QS=QSof(SYS(cur.b),end);ans={};$('nx').disabled=true;$('qs').innerHTML='';QS.forEach(q=>{const d=document.createElement('div');d.textContent=q.t+'('+q.a+')';const sc=document.createElement('div');sc.className='sc';for(let i=0;i<q.n;i++){const val=q.v?q.v(i):i+1,b=document.createElement('button');b.textContent=q.lb?q.lb(val):val;b.onclick=()=>{ans[q.k]=val;[...sc.children].forEach(x=>x.classList.toggle('on',x===b));$('nx').disabled=Object.keys(ans).length<QS.length};sc.appendChild(b)}$('qs').append(d,sc)});
+ const bx=$('sc'),tr=rows.filter(r=>r.trial===tIdx+1);bx.hidden=!$('shw').checked;if(!bx.hidden){const fcN=tr.filter(r=>r.fc).length,fp=+$('fp').value||0;bx.textContent='今回の得点: '+(tok-fp*fcN)+' 点(SuRT正答 '+tok+' 回 × 1点 − 強制解除 '+fcN+' 回 × '+fp+'点)'+(end&&nxt?'。次の試行から、警報システムが '+SYS(nxt.b)+' に切り替わります。':'')}}
+$('nx').onclick=()=>{rows.filter(r=>r.trial===tIdx+1).forEach(r=>Object.assign(r,ans));tIdx++;renderCsv();if(tIdx<plan.length){begin(false)}else{sv('done');renderCsv();if(window.__mode==='web')exp()}};
+$('again').onclick=()=>sv('setup');
+const COLS=['pid','seed','trial','lvl','k','real','kind','fnow','ttrPre','ttrMain','lastTapGap','nextTapGap','fc','pre','md','hd','meanErr','maxErr','rough','resp','surtTaps','surtOk','trustW','trustA','annoy','perc','autoSec','snd','sndBeep','sndClk','sndDev','autoBack','awaySec','endBy','awayTrial','phoneW','phoneDpr','sys','blk','expPPV','preRate','tapDrop','score','fcT'],C2=['pid','trial','t','tRaw','tPhone','ok','rt','mode'];
+const mk=(cols,rs)=>'﻿'+cols.join(',')+'\n'+rs.map(r=>cols.map(k=>{let v=r[k];if(v==null)return'';if(typeof v==='number')v=+v.toFixed(3);return typeof v==='boolean'?+v:String(v)}).join(',')).join('\n');
+const enc=t=>btoa(unescape(encodeURIComponent(t))),csv=()=>mk(COLS,rows),csv2=()=>mk(C2,tl);
+let asT=null;function autosave(){if(location.protocol==='file:')return;
+ if(window.__mode==='web'){if(practice)return;try{localStorage.setItem('torrec_P'+pid,JSON.stringify({pid,t:Date.now(),done:!$('done').hidden,a:enc(csv()),b:enc(csv2())}))}catch(e){}return}
+ clearTimeout(asT);asT=setTimeout(()=>{const q=n=>'/save?name='+encodeURIComponent(n);fetch(q('TOR_P'+pid+'.dat'),{method:'POST',body:enc(csv())}).catch(()=>{});fetch(q('SuRT_taps_P'+pid+'.dat'),{method:'POST',body:enc(csv2())}).catch(()=>{})},800)}
+function renderCsv(){$('csv').value=csv();$('csv2').value=csv2();autosave()}
+const dec=t=>decodeURIComponent(escape(atob(t))),saveRec=async(p,a,b)=>{try{const d=await claude.use('downloads');if(d){await d.save({filename:'TOR_P'+p+'.dat',data:enc(a)});await new Promise(r=>setTimeout(r,600));await d.save({filename:'SuRT_taps_P'+p+'.dat',data:enc(b)})}}catch(e){}};
+const exp=async()=>{renderCsv();await saveRec(pid,csv(),csv2())};$('exp').onclick=$('exp0').onclick=exp;
+$('pv0').onclick=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();pbeep();setTimeout(()=>{setMain(true);setTimeout(()=>setMain(false),1200)},4000)};
+rx.fillStyle='#f4f6f8';rx.fillRect(0,0,480,320)}
+</script></main></body></html>
