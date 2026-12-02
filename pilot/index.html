@@ -41,7 +41,7 @@ textarea{width:100%;height:110px;font:11px monospace}
 <label>予備警報音の音量(0〜1)<input id="pg" type="number" value="0.6" min="0.05" max="1" step="0.05"></label><label>本警報音の音量(予備警報に対する倍率)<input id="mg" type="number" value="0.5" min="0.1" max="1.4" step="0.1"></label><label>予備警報音の長さ(秒)<input id="pd" type="number" value="1" min="0.1" step="0.1"></label><label>予備警報の長さ(秒)<input id="pre" type="number" value="4" min="1"></label><label>本警報の長さ=ODDまで(秒)<input id="md" type="number" value="1" min="0.5" step="0.5"></label><label>ODD区間のコース難度(px, 0=なし)<input id="hd" type="number" value="30" min="0"></label><label>ODD後のずれの速さ(px/秒)<input id="dk" type="number" value="250" min="10"></label><label>手動復帰直後の操舵立ち上がり(秒, 0=なし)<input id="rp" type="number" value="0" min="0" step="0.5"></label>
 <label>強制解除の減点(点)<input id="fp" type="number" value="30" min="0"></label><label>タップ頻度の窓(秒)<input id="N" type="number" value="8"></label><label>乱数シード<input id="seed" type="number" value="0"></label>
 <label>この画面でSuRT(確認用)<input id="loc" type="checkbox"></label><label>試行後に結果を表示<input id="shw" type="checkbox" checked></label><b id="ord"></b></div>
-<details class="hint" open><summary><b>実験の説明(最初にお読みください)</b></summary><ol><li><b>してほしいこと(大事な順)</b>: (1) 本警報が鳴ったら、必ず手動モードに切り替えて、点をコースに戻す。(2) 自動モード中は、スマホの課題(SuRT)に集中する。(3) 試行ごとの得点を、できるだけ高くする。</li><li><b>キー</b>: ↑=自動モードにする、↓=手動モードにする、←→=手動モードで点を動かす。キーボードは右手、スマホは左手で操作します。</li><li><b>自動モード</b>: 「自動モード利用可能」と出たら↑で切り替えます。点は自動でコースに沿うので、スマホの課題に集中してください。課題は、円の中からいちばん大きい円をタップすることです(正解すると次の画面に変わります)。</li><li><b>予備警報</b>(「ポーン」と1回): このあと本警報が鳴ることも、鳴らないこともあります(鳴らなければ自動モードが続きます)。予備警報で手動に切り替えるか、本警報まで待つかは、ご自身で判断してください。正解はありません。</li><li><b>本警報</b>(鳴り続ける音): <b>必ず対応が必要です。</b>コースが赤くなります(自動運転できない区間。手動モード中も赤くなります)。↓で手動モードに切り替え、←→で点をコースに戻してください。間に合わずにコースから大きく外れると、自動運転が強制的に解除されます。</li><li><b>自動モードに戻す</b>: 「自動モード利用可能(↑)」と出たら、↑で戻して課題を再開します。最後の警報のあとも、自動モードに戻して課題を再開すると、試行が終わります。</li><li><b>得点</b>: 自動モード中の課題の正解1回で+1点、強制解除1回で−30点。手動モード中は課題が止まり、得点は増えません。</li><li>試行ごとに、警報システムが切り替わります(システムA→B→C)。システムによって、予備警報の確かさ(本当に本警報が来るか)が違う場合があります。</li><li>1試行は約3分で、終わるごとに警報と自動運転への信頼度などを答えます。</li></ol></details>
+<details class="hint" open><summary><b>実験の説明(最初にお読みください)</b></summary><ol><li><b>してほしいこと(大事な順)</b>: (1) 本警報が鳴ったら、必ず手動モードに切り替えて、点をコースに戻す。(2) 自動モード中は、スマホの課題(SuRT)に集中する。(3) 試行ごとの得点を、できるだけ高くする。</li><li><b>キー</b>: ↑=自動モードにする、↓=手動モードにする、←→=手動モードで点を動かす。キーボードは右手、スマホは左手で操作します。</li><li><b>自動モード</b>: 「自動モード利用可能」と出たら↑で切り替えます。点は自動でコースに沿うので、スマホの課題に集中してください。課題は、円の中からいちばん大きい円をタップすることです(正解すると次の画面に変わります)。</li><li><b>予備警報</b>(「ポーン」と1回): このあと本警報が鳴ることも、鳴らないこともあります(鳴らなければ自動モードが続きます)。予備警報で手動に切り替えるか、本警報まで待つかは、ご自身で判断してください。正解はありません。</li><li><b>本警報</b>(鳴り続ける音): <b>必ず対応が必要です。</b>コースが赤くなります(自動運転できない区間。手動モード中も赤くなります)。↓で手動モードに切り替え、←→で点をコースに戻してください。間に合わずにコースから大きく外れると、自動運転が強制的に解除されます。</li><li><b>自動モードに戻す</b>: 「自動モード利用可能(↑)」と出たら、↑で戻して課題を再開します。最後の警報のあとも、自動モードに戻して課題を再開すると、試行が終わります。</li><li><b>得点</b>: 自動モード中の課題の正解1回で+1点、強制解除1回で−30点。手動モード中は課題が止まり、得点は増えません。その試行の得点は、スマホの画面に表示されます。</li><li>試行ごとに、警報システムが切り替わります(システムA→B→C)。システムによって、予備警報の確かさ(本当に本警報が来るか)が違う場合があります。</li><li>1試行は約3分で、終わるごとに警報と自動運転への信頼度などを答えます。</li></ol></details>
 <div class="row"><button id="pv0" class="s">警報音を聞く</button></div>
 <div class="hint">まず「警報音を聞く」で、スマホのSuRT中でも聞こえる音量に合わせます。次に「練習」で操作を確認してから、「本試行を開始」を押してください。</div>
 <div class="row"><button id="prac" class="s">練習</button><button id="go">本試行を開始</button><button id="exp0" hidden></button></div></section>
@@ -62,7 +62,7 @@ textarea{width:100%;height:110px;font:11px monospace}
 <h1>SuRT(スマホ側)</h1>
 <div class="row"><input id="code" type="text" inputmode="numeric" placeholder="コード" aria-label="セッションコード"><button id="join">接続</button><b id="pst">未接続</b></div>
 <canvas id="pcv" width="380" height="380" aria-label="SuRT"></canvas>
-<div class="st"><span>タップ <b id="pn">0</b></span><span id="pm" class="hint">大きい円をタップしてください</span></div>
+<div class="st"><span>得点 <b id="psc" style="font-size:1.4em">0</b> <b id="pfx" style="font-size:1.4em;opacity:0"></b></span><span>タップ <b id="pn">0</b></span><span id="pm" class="hint">大きい円をタップしてください</span></div>
 </div>
 <script>
 (function(){if(window.claude)return;const isFile=location.protocol==='file:';let room=null;
@@ -99,13 +99,15 @@ function Surt(cv,onTap){const g=cv.getContext('2d'),W=cv.width;let sh=[],on=fals
  cv.addEventListener('pointerdown',e=>{if(!on)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*W/b.height,t=sh[0];const ok=Math.hypot(t.x-x,t.y-y)<=t.r+6;onTap(ok,(performance.now()-t0)/1000);if(ok)nw()});
  dr();return{set(v){const was=on;on=v;if(v&&!was)nw();else if(!v)dr()}}}
 if(window.claude)claude.use('room').then(r=>{room=r;if(!r)return;if(role==='phone')phoneInit();else pcRoom()}).catch(()=>{});
-if(role==='phone'){const fit=()=>{const vw=Math.min(innerWidth,document.documentElement.clientWidth,(window.visualViewport&&visualViewport.width)||9999),w=Math.max(200,Math.min(vw-32,520)),cv=$('pcv');cv.style.width=w+'px';cv.style.height=w+'px'};fit();addEventListener('resize',fit);var psurt=Surt($('pcv'),(ok,rt)=>{pn++;$('pn').textContent=pn;emit('tap',{n:pn,ok,rt,ts:performance.now()/1000})}),pn=0;
+if(role==='phone'){const fit=()=>{const vw=Math.min(innerWidth,document.documentElement.clientWidth,(window.visualViewport&&visualViewport.width)||9999),w=Math.max(200,Math.min(vw-32,520)),cv=$('pcv');cv.style.width=w+'px';cv.style.height=w+'px'};fit();addEventListener('resize',fit);// 正解のタップで「+1」、強制解除で「−30」を一瞬表示(音は出さない: 予備警報と重なる、iPhoneのマナーモードで鳴らない、などのため)
+ var pfx=(t,c)=>{const e=$('pfx');e.textContent=t;e.style.color=c;e.style.transition='none';e.style.opacity=1;setTimeout(()=>{e.style.transition='opacity .7s';e.style.opacity=0},150)},pfc=0;
+ var psurt=Surt($('pcv'),(ok,rt)=>{pn++;$('pn').textContent=pn;if(ok)pfx('+1','#2f9e44');emit('tap',{n:pn,ok,rt,ts:performance.now()/1000})}),pn=0;
  // 接続確認のついでに、送信時刻(時刻補正用)とSuRT画面の大きさ(CSSピクセル)・画素密度を送る
  var hi=()=>({n:pn,ts:performance.now()/1000,w:Math.round($('pcv').getBoundingClientRect().width),dpr:window.devicePixelRatio||1});
  try{$('code').value=localStorage.getItem('sid')||''}catch(e){}
  $('join').onclick=()=>{sid=$('code').value.trim();try{localStorage.setItem('sid',sid)}catch(e){}$('pst').textContent=room?'接続済み(待機中)':'接続できません(PCで server.py が動いているか、同じWi-Fiか確認)';emit('hello',hi())};
  function phoneInit(){const s0=room.mode==='web'?new URLSearchParams(location.hash.replace(/^#phone&?/,'')).get('s'):null;if(s0){$('code').value=s0;$('join').onclick()}
-  room.on('ctl',m=>{const d=m.data;if(!d||!sid||d.sid!==sid)return;psurt.set(!!d.run&&d.sur!==false);$('pst').textContent=d.run?(d.sur===false?'手動運転中(SuRT停止)':'実験中'):'待機中'});setInterval(()=>sid&&emit('hello',hi()),3000)}}
+  room.on('ctl',m=>{const d=m.data;if(!d||!sid||d.sid!==sid)return;psurt.set(!!d.run&&d.sur!==false);if(d.sc!=null){$('psc').textContent=d.sc;if(d.fc>pfc)pfx('−'+(d.fc-pfc)*(d.fp||30),'#e03131');pfc=d.fc||0}$('pst').textContent=d.run?(d.sur===false?'手動運転中(SuRT停止)':'実験中'):'待機中'});setInterval(()=>sid&&emit('hello',hi()),3000)}}
 if(role==='pc'){
 const P=()=>({N:+$('N').value,tmin:+$('tmin').value,tmax:+$('tmax').value,maxT:+$('maxT').value,pre:Math.max(1,+$('pre').value||4),md:Math.max(.5,+$('md').value||2),hd:Math.max(0,+$('hd').value||0),dk:Math.max(10,+$('dk').value||80),rp:Math.max(0,+$('rp').value||0)});
 sid=String(1000+Math.floor(Math.random()*9000));$('sid').textContent=sid;
@@ -143,9 +145,11 @@ document.addEventListener('visibilitychange',()=>document.hidden?awOn():awOff())
 const awIn=(a,b)=>aw.concat(awS!=null?[[awS,nowS()]]:[]).reduce((s,q)=>s+Math.max(0,Math.min(b,q[1])-Math.max(a,q[0])),0);
 // スマホのタップ時刻の補正: PCが受け取った時刻には通信の遅れが乗るため、スマホ側の時刻(ts)に「受信時刻−送信時刻」の最小値を足して戻す
 let off=Infinity,phW=null,phDpr=null,lat=[];
+// 試行中の得点(SuRT正答 − 強制解除×減点)をスマホに送って常に表示する(2026-12-02。得点を意識しやすくするため。PCには出さない)
+let fcn=0;const sendSc=()=>{cs.fp=+$('fp').value||0;cs.sc=tok-cs.fp*fcn;cs.fc=fcn;emit('ctl',cs)};
 function addTap(ok,rt,ts){if(!run)return;const raw=nowS();let t=raw;if(ts!=null){off=Math.min(off,raw-ts);t=Math.min(raw,ts+off)}
  if(ts!=null){lat.push(raw-t);if(lat.length>50)lat.shift()}
- taps.push(t);tcnt++;if(ok)tok++;if(!practice)tl.push({pid,trial:tIdx+1,t,tRaw:raw,tPhone:ts,ok:ok?1:0,rt,mode});
+ taps.push(t);tcnt++;if(ok){tok++;sendSc()}if(!practice)tl.push({pid,trial:tIdx+1,t,tRaw:raw,tPhone:ts,ok:ok?1:0,rt,mode});
  if(pend&&t>pend.sw){pend.row.nextTapGap=t-pend.sw;pend=null;renderCsv()}}
 function pcRoom(){$('s1').textContent='接続済み';if(room.mode==='web')webInit();
  room.on('tap',m=>{const d=m.data;if(!d||d.sid!==sid||d.n<=lastN)return;lastN=d.n;phN=d.n;recv++;addTap(!!d.ok,d.rt,d.ts)});
@@ -171,7 +175,7 @@ const tin=(t,N)=>taps.filter(a=>a>t-N&&a<=t).length/N,nextT=n=>{const p=P();retu
 function begin(prac){practice=prac;ac=ac||new(window.AudioContext||window.webkitAudioContext)();pid=$('pid').value||'0';
  if(!prac){if(!plan.length||tIdx>=plan.length){const b=build(pid);plan=b.pn;seed=b.sd;tIdx=0}cur=plan[tIdx]}else cur={n:99,seq:[],k:0};
  T0=performance.now();last=0;taps=[];tcnt=0;tok=0;mode='manual';avail=false;availAt=3;wasAv=false;x=0;ev=null;evN=0;phase='wait';ws=0;sched=1e9;kp=[];hA=0;autoT=0;tSw=-99;dvc=0;pend=null;backT=-99;aw=[];awS=null;off=Infinity;
- cs={run:true,sur:false};
+ fcn=0;cs={run:true,sur:false,sc:0,fc:0};
  $('rh').textContent=prac?'練習':'試行 '+(tIdx+1)+' / '+plan.length+'(警報システム'+SYS(cur.b)+')';run=true;lsurt.set(false);emit('ctl',cs);$('lcv').hidden=!$('loc').checked;wake();startKeep();$('force').hidden=!prac;$('stop').hidden=!prac;sv('run');requestAnimationFrame(loop)}
 function endTrial(by){const awT=awIn(0,nowS());run=false;awS=null;stopKeep();setMain(false);lsurt.set(false);cs.run=false;cs.sur=false;emit('ctl',cs);
  if(practice){sv('setup');return}
@@ -202,7 +206,7 @@ function step(n,dt){const p=P();const act=ev&&!ev.done;if(mode==='auto')autoT+=d
  else{const dr=act&&ev.real&&n>=ev.tOdd?ev.dir*p.dk*(n-ev.tOdd):0;x+=(c+dr-x)*Math.min(1,6*dt)}
  const err=Math.abs(x-c);
  if(act&&ev.real&&n>=ev.tOdd&&n<ev.tOdd+3){ev.sum+=err*dt;ev.cnt+=dt;ev.max=Math.max(ev.max,err)}
- if(act&&ev.real&&mode==='auto'&&n>=ev.tOdd&&err>OUT){mode='manual';tSw=n;ev.fc=true;ev.fcT=n-ev.tMain;beep(300,.3,.2)}
+ if(act&&ev.real&&mode==='auto'&&n>=ev.tOdd&&err>OUT){mode='manual';tSw=n;ev.fc=true;ev.fcT=n-ev.tMain;beep(300,.3,.2);fcn++;sendSc()}
  if(phase==='wait'&&!practice){
   if(n>=p.maxT){endTrial('maxT');return}
   // 最後の警報のあとは、自動に戻ってSuRTを再開する(最初のタップ、または自動復帰から10秒)まで続ける。
